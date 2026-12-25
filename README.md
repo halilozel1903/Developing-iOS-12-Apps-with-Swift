@@ -4,7 +4,9 @@
 
 The card game from Stanford's CS193P course, *Developing iOS Apps with Swift*, built one lecture at a time with UIKit. Tap two cards. If they match, they leave the table.
 
-<!-- shots -->
+| Lecture 1 | Lecture 2: a matching pair | Lecture 2: matched cards leave the board |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/lecture-1.png" width="220" alt="Lecture 1"> | <img src="docs/screenshots/lecture-2-pair.png" width="220" alt="Lecture 2: a matching pair"> | <img src="docs/screenshots/lecture-2-game.png" width="220" alt="Lecture 2: matched cards leave the board"> |
 
 ## Lectures
 
