@@ -1,84 +1,60 @@
-//
-//  ViewController.swift
-//  MatchingGame
-//
-//  Created by Halil Özel on 19.11.2018.
-//  Copyright © 2018 Halil Özel. All rights reserved.
-//
-
 import UIKit
 
+/// The controller. It passes taps to the model and shows the model's cards on the buttons.
 class ViewController: UIViewController {
 
-    // lazy sadece çağrıldığında oluşur. hafızadan fazla yer yermekten kurtarır.
+    /// `lazy` creates the game on first use, when the buttons are already loaded.
     lazy var game = MatchingGame(numberOfPairsOfCards: (cardButtons.count + 1) / 2)
-    
-    // sayac tanımlandı.
-    var flipCount : Int = 0{
-        
-        // değer kaydedilmeden önceki kullanım
-        didSet{
-            flipCountLabel.text = "Flip : \(flipCount)"
 
+    /// Counts the taps. `didSet` runs after every change and updates the label.
+    var flipCount = 0 {
+        didSet {
+            flipCountLabel.text = "Flips: \(flipCount)"
         }
     }
-  
-    
-    // label tanımlama
+
     @IBOutlet weak var flipCountLabel: UILabel!
-    
-    
-    // buttonlar ile array tanımlama
+
     @IBOutlet var cardButtons: [UIButton]!
-    
-    
-    @IBAction func touchCard(_ sender: UIButton){
-        flipCount += 1
-        if let cardNumber = cardButtons.index(of: sender){
-            game.chooseCard(at: cardNumber)
-            updateViewFromModel()
-        }else{
-            print("chosen card was not in cardButtons")
+
+    @IBAction func touchCard(_ sender: UIButton) {
+        guard let cardNumber = cardButtons.firstIndex(of: sender) else {
+            print("The chosen card is not in cardButtons")
+            return
         }
-        
+        // A matched card is out of the game.
+        guard !game.cards[cardNumber].isMatched else { return }
+        flipCount += 1
+        game.chooseCard(at: cardNumber)
+        updateViewFromModel()
     }
-    
-    func updateViewFromModel(){
-        
-        for index in cardButtons.indices{
+
+    func updateViewFromModel() {
+        for index in cardButtons.indices {
             let button = cardButtons[index]
             let card = game.cards[index]
-            
-            if card.isFaceUp{
-                button.setTitle(emoji(for: card), for: .normal)
-                button.backgroundColor = #colorLiteral(red: 1.0, green: 1.0, blue: 1.0, alpha: 1.0)
 
-            }else{
+            if card.isFaceUp {
+                button.setTitle(emoji(for: card), for: .normal)
+                button.backgroundColor = #colorLiteral(red: 1, green: 1, blue: 1, alpha: 1)
+            } else {
                 button.setTitle("", for: .normal)
-                button.backgroundColor = card.isMatched ?  #colorLiteral(red: 0, green: 0, blue: 0, alpha: 0) : #colorLiteral(red: 1, green: 0.5763723254, blue: 0, alpha: 1)
+                button.backgroundColor = card.isMatched ? #colorLiteral(red: 0, green: 0, blue: 0, alpha: 0) : #colorLiteral(red: 1, green: 0.5763723254, blue: 0, alpha: 1)
             }
-            
-            
         }
     }
-    
-    
-    // emojileri ekleme
-    var emojiChoices = ["🦇", "😱", "🙀", "😈", "🎃", "👻", "🍭", "🍬", "🍎"]
-    
-    var emoji = [Int:String]()
 
-    
-    func emoji(for card: Card)-> String{
-        if emoji[card.indentifier] == nil,emojiChoices.count > 0 {
-            
-                let randomIndex = Int(arc4random_uniform(UInt32(emojiChoices.count)))
-                emoji[card.indentifier] = emojiChoices.remove(at: randomIndex)
-            
+    var emojiChoices = ["🦇", "😱", "🙀", "😈", "🎃", "👻", "🍭", "🍬", "🍎"]
+
+    /// The emoji of each card, by the card's identifier.
+    var emoji = [Int: String]()
+
+    /// Picks a random emoji the first time a card is shown.
+    func emoji(for card: Card) -> String {
+        if emoji[card.identifier] == nil, let choice = emojiChoices.randomElement() {
+            emoji[card.identifier] = choice
+            emojiChoices.removeAll { $0 == choice }
         }
-        return emoji[card.indentifier] ?? "?"
+        return emoji[card.identifier] ?? "?"
     }
 }
-    
-
-
